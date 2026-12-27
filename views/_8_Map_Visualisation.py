@@ -237,6 +237,79 @@ def app(df):
                     india_geo = json.load(f)
 
                 # 🎨 YOUR FAVORITE COLORS + HD FIX
+            fig = px.choropleth_mapbox(
+                    state_totals,
+                    geojson=india_geo,
+                    locations='Location',
+                    color='Violations',
+                    hover_data={'Violations': ':,d'},
+                    mapbox_style="carto-darkmatter",  # ✅ Your favorite dark theme
+                    center={"lat": 20.59, "lon": 78.96},
+                    zoom=4,  # ✅ Perfect zoom
+                    color_continuous_scale="Viridis",  # ✅ Beautiful gradient (your original)
+                    opacity=0.85,  # ✅ Not too transparent
+                    title=f" **GLOBE CHOROPLETH** - {len(selected_violations)} Types"
+                )
+
+                # 🖼️ BLUR FIX - CRISP SETTINGS
+            fig.update_geos(
+                    projection_type="orthographic",  # 🌐 Globe
+                    resolution=110,  # 🔍 ULTRA HD boundaries
+                    showcountries=True,
+                    countrycolor="#333",  # ✅ Dark borders
+                    countrywidth=1.5,  # ✅ Thick crisp lines
+                    landcolor="#1a1b2e",  # ✅ Dark land
+                    showocean=True,
+                    oceancolor="#0a0e17",  # ✅ Deep ocean
+                    coastlinecolor="#555",
+                    coastlinewidth=1.5
+                )
+
+                # 🎨 LAYOUT - YOUR STYLE
+            fig.update_layout(
+                    template='plotly_dark',
+                    paper_bgcolor='rgba(0,0,0,0)',
+                    plot_bgcolor='rgba(0,0,0,0)',
+                    height=750,
+                    title_font_size=24,
+                    font=dict(size=14, color='#E8DED9'),
+                    hoverlabel=dict(
+                        bgcolor="#1a1623",  # ✅ Your dark purple hover
+                        font_size=14
+                    ),
+                    showlegend=False,
+                    margin={"r": 0, "t": 50, "l": 0, "b": 0}
+                )
+
+                # 🎮 BUTTONS - SAME AS BEFORE
+            fig.update_layout(
+                    updatemenus=[
+                        dict(
+                            buttons=[
+                                dict(args=[{"projection.type": "orthographic", "zoom": 4}], label="🌐 **GLOBE**",
+                                     method="relayout"),
+                                dict(args=[{"projection.type": "equirectangular", "zoom": 2.2}], label="🗺️ **FLAT**",
+                                     method="relayout"),
+                                dict(args=[
+                                    {"projection.type": "conic conformal", "center": {"lat": 20, "lon": 78},
+                                     "zoom": 5}],
+                                    label="🇮🇳 **INDIA**", method="relayout")
+                            ],
+                            direction="left",
+                            pad={"r": 15, "t": 15},
+                            x=0.01, xanchor="left", y=1.02, yanchor="top",
+                            bgcolor="#6C5C7C",
+                            font=dict(color="#E8DED9", size=12)
+                        )
+                    ]
+                )
+
+                # 🔍 FINAL SHARPEN
+            fig.update_traces(
+                    marker_opacity=1,
+                    marker_line_width=1.5,
+                    marker_line_color="#fbfbfb",
+                    selector=dict(type='choroplethmapbox')
             # NEW MAPLIBRE CHOROPLETH MAP
 fig = px.choropleth_map(
     state_stats,
@@ -314,6 +387,26 @@ fig.update_layout(
         )
     ]
 )
+
+            st.plotly_chart(fig, use_container_width=True)
+
+                # 📊
+            col1, col2, col3 = st.columns(3)
+            total = state_totals['Violations'].sum()
+            max_state = state_totals.loc[state_totals['Violations'].idxmax(), 'Location']
+
+            with col1:
+                st.metric("Total Cases", f"{total:,}")
+            with col2:
+                st.metric("Hottest State", max_state)
+            with col3:
+                st.metric("States Active", len(state_totals))
+
+            st.success(" 🎮 Globe/Flat/India")
+
+        except:
+                st.error("❌ GeoJSON issue - check file")
+
 
 # DISPLAY MAP
 st.plotly_chart(fig, use_container_width=True)
@@ -1348,4 +1441,4 @@ st.plotly_chart(fig, use_container_width=True)
 
         st.plotly_chart(fig, use_container_width=True)
 
-
+~
