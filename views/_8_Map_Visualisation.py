@@ -28,6 +28,7 @@ def app(df):
     def load_demo_data():
         states = ['Punjab', 'Karnataka', 'Maharashtra','Gujarat','Uttar Pradesh','West Bengal','Delhi','Tamil Nadu',]
         return pd.DataFrame({
+            'Date': pd.date_range('2023-01-01', periods=4000, freq='H'),
             'Date': pd.date_range('2023-01-01', periods=4000, freq='h'),
             'Violation_Type': np.random.choice(['Over-speeding','Signal Jumping', 'Drunk Driving', 'No Helmet'], 4000),
             'Fine_Amount': np.random.randint(500, 5000, 4000),
@@ -310,83 +311,7 @@ def app(df):
                     marker_line_width=1.5,
                     marker_line_color="#fbfbfb",
                     selector=dict(type='choroplethmapbox')
-            # NEW MAPLIBRE CHOROPLETH MAP
-fig = px.choropleth_map(
-    state_stats,
-    geojson=india_geo,
-    locations='Location',
-    color='Violations',
-    hover_data={
-        'Avg_Age': ':.0f',
-        'Violations': ':,d'
-    },
-    map_style="carto-darkmatter",
-    center={"lat": 20.59, "lon": 78.96},
-    zoom=4.5,
-    color_continuous_scale="Viridis",
-    opacity=0.9,
-    title=f"STATE CHOROPLETH GLOBE - Age {age_range[0]}-{age_range[1]}"
-)
-
-# MAP LAYOUT
-fig.update_layout(
-    map=dict(
-        style="carto-darkmatter",
-        zoom=4.5,
-        center={"lat": 20.59, "lon": 78.96}
-    ),
-    height=1000,
-    template='plotly_dark',
-    paper_bgcolor='rgba(0,0,0,0)',
-    plot_bgcolor='rgba(0,0,0,0)',
-    title_font_size=24,
-    font=dict(size=14, color='#E8DED9')
-)
-
-# STATE BORDERS
-fig.update_traces(
-    marker_line_width=2.2,
-    marker_line_color="#94FEFE",
-    opacity=0.95,
-    selector=dict(type='choroplethmap')
-)
-
-# ZOOM BUTTONS
-fig.update_layout(
-    updatemenus=[
-        dict(
-            buttons=[
-                dict(
-                    args=[{
-                        "map.zoom": 4.5,
-                        "map.center": {
-                            "lat": 20.59,
-                            "lon": 78.96
-                        }
-                    }],
-                    label="🌍 India",
-                    method="relayout"
-                ),
-                dict(
-                    args=[{"map.zoom": 6.5}],
-                    label="Zoom In",
-                    method="relayout"
-                ),
-                dict(
-                    args=[{"map.zoom": 3}],
-                    label="Overview",
-                    method="relayout"
                 )
-            ],
-            direction="left",
-            pad={"r": 15, "t": 15},
-            x=0.01,
-            y=1.02,
-            bgcolor="#807A81",
-            font=dict(color="#E8DED9", size=12)
-        )
-    ]
-)
 
             st.plotly_chart(fig, use_container_width=True)
 
@@ -408,8 +333,6 @@ fig.update_layout(
                 st.error("❌ GeoJSON issue - check file")
 
 
-# DISPLAY MAP
-st.plotly_chart(fig, use_container_width=True)
     # ==================== EXPANDER 2: VEHICLE CLASSIFICATION ====================
     with st.expander("Vehicle Class Hotspots", expanded=False):
         st.markdown('<div id="exp2"></div>', unsafe_allow_html=True)
