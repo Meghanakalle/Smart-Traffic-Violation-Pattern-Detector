@@ -237,101 +237,86 @@ def app(df):
                     india_geo = json.load(f)
 
                 # 🎨 YOUR FAVORITE COLORS + HD FIX
-            fig = px.choropleth_mapbox(
-                    state_totals,
-                    geojson=india_geo,
-                    locations='Location',
-                    color='Violations',
-                    hover_data={'Violations': ':,d'},
-                    mapbox_style="carto-darkmatter",  # ✅ Your favorite dark theme
-                    center={"lat": 20.59, "lon": 78.96},
-                    zoom=4,  # ✅ Perfect zoom
-                    color_continuous_scale="Viridis",  # ✅ Beautiful gradient (your original)
-                    opacity=0.85,  # ✅ Not too transparent
-                    title=f" **GLOBE CHOROPLETH** - {len(selected_violations)} Types"
+            # NEW MAPLIBRE CHOROPLETH MAP
+fig = px.choropleth_map(
+    state_stats,
+    geojson=india_geo,
+    locations='Location',
+    color='Violations',
+    hover_data={
+        'Avg_Age': ':.0f',
+        'Violations': ':,d'
+    },
+    map_style="carto-darkmatter",
+    center={"lat": 20.59, "lon": 78.96},
+    zoom=4.5,
+    color_continuous_scale="Viridis",
+    opacity=0.9,
+    title=f"STATE CHOROPLETH GLOBE - Age {age_range[0]}-{age_range[1]}"
+)
+
+# MAP LAYOUT
+fig.update_layout(
+    map=dict(
+        style="carto-darkmatter",
+        zoom=4.5,
+        center={"lat": 20.59, "lon": 78.96}
+    ),
+    height=1000,
+    template='plotly_dark',
+    paper_bgcolor='rgba(0,0,0,0)',
+    plot_bgcolor='rgba(0,0,0,0)',
+    title_font_size=24,
+    font=dict(size=14, color='#E8DED9')
+)
+
+# STATE BORDERS
+fig.update_traces(
+    marker_line_width=2.2,
+    marker_line_color="#94FEFE",
+    opacity=0.95,
+    selector=dict(type='choroplethmap')
+)
+
+# ZOOM BUTTONS
+fig.update_layout(
+    updatemenus=[
+        dict(
+            buttons=[
+                dict(
+                    args=[{
+                        "map.zoom": 4.5,
+                        "map.center": {
+                            "lat": 20.59,
+                            "lon": 78.96
+                        }
+                    }],
+                    label="🌍 India",
+                    method="relayout"
+                ),
+                dict(
+                    args=[{"map.zoom": 6.5}],
+                    label="Zoom In",
+                    method="relayout"
+                ),
+                dict(
+                    args=[{"map.zoom": 3}],
+                    label="Overview",
+                    method="relayout"
                 )
+            ],
+            direction="left",
+            pad={"r": 15, "t": 15},
+            x=0.01,
+            y=1.02,
+            bgcolor="#807A81",
+            font=dict(color="#E8DED9", size=12)
+        )
+    ]
+)
 
-                # 🖼️ BLUR FIX - CRISP SETTINGS
-            fig.update_geos(
-                    projection_type="orthographic",  # 🌐 Globe
-                    resolution=110,  # 🔍 ULTRA HD boundaries
-                    showcountries=True,
-                    countrycolor="#333",  # ✅ Dark borders
-                    countrywidth=1.5,  # ✅ Thick crisp lines
-                    landcolor="#1a1b2e",  # ✅ Dark land
-                    showocean=True,
-                    oceancolor="#0a0e17",  # ✅ Deep ocean
-                    coastlinecolor="#555",
-                    coastlinewidth=1.5
-                )
-
-                # 🎨 LAYOUT - YOUR STYLE
-            fig.update_layout(
-                    template='plotly_dark',
-                    paper_bgcolor='rgba(0,0,0,0)',
-                    plot_bgcolor='rgba(0,0,0,0)',
-                    height=750,
-                    title_font_size=24,
-                    font=dict(size=14, color='#E8DED9'),
-                    hoverlabel=dict(
-                        bgcolor="#1a1623",  # ✅ Your dark purple hover
-                        font_size=14
-                    ),
-                    showlegend=False,
-                    margin={"r": 0, "t": 50, "l": 0, "b": 0}
-                )
-
-                # 🎮 BUTTONS - SAME AS BEFORE
-            fig.update_layout(
-                    updatemenus=[
-                        dict(
-                            buttons=[
-                                dict(args=[{"projection.type": "orthographic", "zoom": 4}], label="🌐 **GLOBE**",
-                                     method="relayout"),
-                                dict(args=[{"projection.type": "equirectangular", "zoom": 2.2}], label="🗺️ **FLAT**",
-                                     method="relayout"),
-                                dict(args=[
-                                    {"projection.type": "conic conformal", "center": {"lat": 20, "lon": 78},
-                                     "zoom": 5}],
-                                    label="🇮🇳 **INDIA**", method="relayout")
-                            ],
-                            direction="left",
-                            pad={"r": 15, "t": 15},
-                            x=0.01, xanchor="left", y=1.02, yanchor="top",
-                            bgcolor="#6C5C7C",
-                            font=dict(color="#E8DED9", size=12)
-                        )
-                    ]
-                )
-
-                # 🔍 FINAL SHARPEN
-            fig.update_traces(
-                    marker_opacity=1,
-                    marker_line_width=1.5,
-                    marker_line_color="#fbfbfb",
-                    selector=dict(type='choroplethmapbox')
-                )
-
-            st.plotly_chart(fig, use_container_width=True)
-
-                # 📊
-            col1, col2, col3 = st.columns(3)
-            total = state_totals['Violations'].sum()
-            max_state = state_totals.loc[state_totals['Violations'].idxmax(), 'Location']
-
-            with col1:
-                st.metric("Total Cases", f"{total:,}")
-            with col2:
-                st.metric("Hottest State", max_state)
-            with col3:
-                st.metric("States Active", len(state_totals))
-
-            st.success(" 🎮 Globe/Flat/India")
-
-        except:
-                st.error("❌ GeoJSON issue - check file")
-
-
+# DISPLAY MAP
+st.plotly_chart(fig, use_container_width=True)
     # ==================== EXPANDER 2: VEHICLE CLASSIFICATION ====================
     with st.expander("Vehicle Class Hotspots", expanded=False):
         st.markdown('<div id="exp2"></div>', unsafe_allow_html=True)
