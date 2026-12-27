@@ -5,6 +5,8 @@
 
 🌐 Live Deployed Dashboard: View Smart Traffic Violation Pattern Detector
 
+https://smart-traffic-violation-pattern-detector-anribsaukefatjtyvuevn.streamlit.app/
+
 
 ## 📝 Overview
 
