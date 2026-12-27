@@ -28,7 +28,7 @@ def app(df):
     def load_demo_data():
         states = ['Punjab', 'Karnataka', 'Maharashtra','Gujarat','Uttar Pradesh','West Bengal','Delhi','Tamil Nadu',]
         return pd.DataFrame({
-            'Date': pd.date_range('2023-01-01', periods=4000, freq='H'),
+            'Date': pd.date_range('2023-01-01', periods=4000, freq='h'),
             'Violation_Type': np.random.choice(['Over-speeding','Signal Jumping', 'Drunk Driving', 'No Helmet'], 4000),
             'Fine_Amount': np.random.randint(500, 5000, 4000),
             'Registration_State': np.random.choice(states, 4000),
