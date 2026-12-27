@@ -3,6 +3,9 @@
 🔍 A Streamlit-based dashboard to analyze, visualize, and detect patterns in traffic violation data using interactive charts, maps, and trend analysis.
 
 
+🌐 Live Deployed Dashboard: View Smart Traffic Violation Pattern Detector
+
+
 ## 📝 Overview
 
 This project is a Streamlit web application designed to analyze traffic violation data. It provides a user-friendly interface to explore, visualize, and gain insights from traffic violation datasets.
